@@ -182,6 +182,7 @@ INCDIR += -I$(LIB_ROOT_DIR)/Config_manager/
 INCDIR += -I$(LIB_ROOT_DIR)/CRC/
 INCDIR += -I$(LIB_ROOT_DIR)/EEPROM/
 INCDIR += -I$(LIB_ROOT_DIR)/Fifo_buffer/
+INCDIR += -I$(LIB_ROOT_DIR)/Kbd_manager/
 INCDIR += -I$(LIB_ROOT_DIR)/NeuronLedLibrary/
 INCDIR += -I$(LIB_ROOT_DIR)/NeuronLedLibrary/effects/
 INCDIR += -I$(LIB_ROOT_DIR)/NeuronLedLibrary/layers/
@@ -345,8 +346,13 @@ SRCSCXX += $(LIB_ROOT_DIR)/UpgradeKeyscanner/src/KeyScannerFlasher.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/UpgradeKeyscanner/src/Upgrade.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/CRC/CRC_wrapper.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/Battery_manager/Battery.cpp
+SRCSCXX += $(LIB_ROOT_DIR)/Ble_manager/Ble_config.cpp
+SRCSCXX += $(LIB_ROOT_DIR)/Ble_manager/Ble_hmi.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/Ble_manager/Ble_manager.cpp
+SRCSCXX += $(LIB_ROOT_DIR)/Config_manager/Config_image.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/Config_manager/Config_manager.cpp
+SRCSCXX += $(LIB_ROOT_DIR)/Kbd_manager/Kbd_commands.cpp
+SRCSCXX += $(LIB_ROOT_DIR)/Kbd_manager/Kbd_manager.cpp
 SRCSCXX += $(LIB_ROOT_DIR)/RF_manager/Radio_manager.cpp
 #SRCSCXX += $(LIB_ROOT_DIR)/utils/Timer/Timer.cpp
 
@@ -424,7 +430,10 @@ SRCSC += $(KEYBOARD_API_ROOT_DIR)/keyboard_api.c
 # Kaleidoscope FAL (Framework Abstraction Layer)
 SRCSCXX += $(KALEIDOSCOPE_ADAPTER_ROOT_DIR)/fal/ll/kbdfal_ll_base.cpp
 SRCSCXX += $(KALEIDOSCOPE_ADAPTER_ROOT_DIR)/fal/ll/kbdfal_ll_memory.cpp
+SRCSCXX += $(KALEIDOSCOPE_ADAPTER_ROOT_DIR)/plugins/AutoshiftDygma.cpp
 SRCSCXX += $(KALEIDOSCOPE_ADAPTER_ROOT_DIR)/plugins/BaseDygma.cpp
+SRCSCXX += $(KALEIDOSCOPE_ADAPTER_ROOT_DIR)/plugins/CapsWordDygma.cpp
+SRCSCXX += $(KALEIDOSCOPE_ADAPTER_ROOT_DIR)/plugins/CombosDygma.cpp
 SRCSCXX += $(KALEIDOSCOPE_ADAPTER_ROOT_DIR)/plugins/DynamicMacrosDygma.cpp
 SRCSCXX += $(KALEIDOSCOPE_ADAPTER_ROOT_DIR)/plugins/EEPROMKeymapDygma.cpp
 SRCSCXX += $(KALEIDOSCOPE_ADAPTER_ROOT_DIR)/plugins/KbdInterface.cpp
@@ -436,7 +445,6 @@ SRCSCXX += $(KALEIDOSCOPE_ADAPTER_ROOT_DIR)/plugins/QukeysDygma.cpp
 # Kaleidoscope
 SRCSCXX += $(KALEIDOSCOPE_ROOT_DIR)/src/kaleidoscope/device/dygma/keyboardManager/universalModules/bootloader_util.cpp
 SRCSCXX += $(KALEIDOSCOPE_ROOT_DIR)/src/kaleidoscope/device/dygma/keyboardManager/universalModules/Hand.cpp
-SRCSCXX += $(KALEIDOSCOPE_ROOT_DIR)/src/kaleidoscope/device/dygma/keyboardManager/universalModules/Focus.cpp
 SRCSCXX += $(KALEIDOSCOPE_ROOT_DIR)/src/kaleidoscope/device/dygma/keyboardManager/KeyboardManager.cpp
 
 SRCSCXX += $(KALEIDOSCOPE_ROOT_DIR)/src/kaleidoscope/key_events.cpp
@@ -484,13 +492,13 @@ SRCSCXX += $(KEYBOARDIO_HID_ROOT_DIR)/src/HIDReportObserver.cpp
 DEFINES += -DCOMPILE_DEFY_KEYBOARD=1
 
 # Defy Neuron version
-DEFINES += -DDEFY_NEURON_FW_VERSION=\"v2.3.0-beta\"
+DEFINES += -DDEFY_NEURON_FW_VERSION=\"v3.0.0\"
 
 # Defy firmware package version - Neuron + Keyscanner + RFGW
 ifdef DEFY_FW_VERSION
     DEFINES += -DDEFY_FW_VERSION=\"${DEFY_FW_VERSION}\"
 else
-    DEFINES += -DDEFY_FW_VERSION=\"v2.3.0-alpha\"			# Fixed "alpha" value to recognize local builds
+    DEFINES += -DDEFY_FW_VERSION=\"v3.0.0-alpha\"			# Fixed "alpha" value to recognize local builds
 endif
 
 DEFINES += -DBOARD_VENDORID=0x35EF
@@ -544,10 +552,10 @@ endif
 endif
 
 
-$(BINARY_OUTPUT): $(OBJSC) $(OBJSCXX) $(OBJSA) $(OBJSa)
+$(BINARY_OUTPUT): $(OBJSC) $(OBJSC_DBG) $(OBJSCXX) $(OBJSCXX_DBG) $(OBJSA) $(OBJSa)
 	@echo "Compiling done."
 	@echo "Linking ..."
-	$(CXX) -Xlinker -Map -Xlinker $@.map $(LFLAGS) -o $@.elf $(OBJSC) $(OBJSCXX) $(OBJSA) $(OBJSa) $(LIBS)
+	$(CXX) -Xlinker -Map -Xlinker $@.map $(LFLAGS) -o $@.elf $(OBJSC) $(OBJSC_DBG) $(OBJSCXX) $(OBJSCXX_DBG) $(OBJSA) $(OBJSa) $(LIBS)
 #	$(OBJDUMP) -D -S $@.elf > $@.lst
 	@echo "Linking done."
 	$(SIZE) -A $@.elf
