@@ -87,14 +87,19 @@ extern "C"
 
 
 #include "keyboard_api.h"
+#include "AutoshiftDygma.h"
 #include "Battery.h"
 #include "Ble_manager.h"
+#include "CapsWordDygma.h"
+#include "CombosDygma.h"
 #include "Config_manager.h"
+#include "DefaultLayerDygma.h"
 #include "DynamicMacrosDygma.h"
 #include "Kbd_manager.h"
 #include "LEDDevice-Remote.h"
 #include "LEDManager.h"
 #include "LEDPaletteRGBW.h"
+#include "OverlayProcessing.h"
 #include "Radio_manager.h"
 #include "Upgrade.h"
 
@@ -386,6 +391,13 @@ void setup(void)
     result = Upgrade.init();
     ASSERT_DYGMA( result == RESULT_OK, "Upgrade.init failed!" );
 
+    // Overlay keys and layer notifications to Dygma-Lens over Raw HID.
+    // Must be registered before the LED Manager: the kbdif manager stops at the
+    // first interface that consumes an event, and the LED Manager consumes the
+    // layer change.
+    result = OverlayProcessing.init();
+    ASSERT_DYGMA( result == RESULT_OK, "OverlayProcessing.init failed!" );
+
     // LED Manager
     result = LEDManager_init();
     ASSERT_DYGMA( result == RESULT_OK, "LEDManager_init failed!" );
@@ -393,6 +405,13 @@ void setup(void)
     //SuperkeysHandler.setup(); // Initialize the SuperkeysHandler plugin.
     keyRoleManager.setup_superkeys();   // Initialize the keyRoleManager plugin.
     DynamicMacros.reserve_storage();
+
+    // The configuration memory is allocated in request order, so the blocks added after the first
+    // dynamic-allocation release must stay last to keep the layout of the already saved images.
+    Autoshift.reserve_storage();
+    CapsWordTrigger.reserve_storage();
+    Combos.reserve_storage();
+    DefaultLayer.reserve_storage();
 
     // Keep the HID begin after the Kaleidoscope setup.
     HID().begin();
@@ -410,6 +429,7 @@ void loop()
     BleManager.run();
     Battery.run();
     Upgrade.run();
+    OverlayProcessing.run();
 //    protocolBreathe();    /* (Commented in Nov 2025) See the note above */
 
     LEDManager.run();
